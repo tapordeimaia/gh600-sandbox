@@ -1,0 +1,6 @@
+# Default owner (prima regula = fallback general)
+* @tapordeimaia
+
+# Zone high-risk (ultimul pattern potrivit castiga)
+/.github/workflows/ @tapordeimaia
+/infra/ @tapordeimaia
