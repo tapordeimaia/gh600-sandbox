@@ -1,0 +1,34 @@
+name: Plan Gate
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  require-plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      plan_status: ${{ steps.check_plan.outputs.status }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check_plan
+        name: Verify plan section in PR body
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if echo "$PR_BODY" | grep -q "## Plan (required)"; then
+            echo "status=valid" >> "$GITHUB_OUTPUT"
+            echo "Plan validated for commit ${{ github.sha }}" > plan-evidence.txt
+          else
+            echo "Missing required Plan section in PR description."
+            exit 1
+          fi
+      - name: Upload plan evidence artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-evidence-${{ github.run_id }}
+          path: plan-evidence.txt
