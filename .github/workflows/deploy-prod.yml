@@ -1,0 +1,26 @@
+name: Production Deploy Gate
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Agent prepares release metadata
+        run: echo "Preparing release for commit ${{ github.sha }}"
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Verify protected secret access after human approval
+        env:
+          HAS_SECRET: ${{ secrets.PROD_API_KEY != '' }}
+        run: |
+          echo "Human approval granted. Secret injected: $HAS_SECRET"
+          echo "Deploying immutable commit ${{ github.sha }}"
